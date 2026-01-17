@@ -86,6 +86,7 @@ class SmolVLAConfig(PreTrainedConfig):
 
     vlm_model_name: str = "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"  # Select the VLM backbone.
     load_vlm_weights: bool = False  # Set to True in case of training the expert from scratch. True when init from pretrained SmolVLA weights
+    # use_peft: bool = False  # Present in some saved configs; no-op in this version.
 
     add_image_special_tokens: bool = False  # Whether to use special image tokens around image features.
 
