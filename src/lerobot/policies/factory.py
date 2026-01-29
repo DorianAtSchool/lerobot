@@ -40,6 +40,7 @@ from lerobot.policies.sac.reward_model.configuration_classifier import RewardCla
 from lerobot.policies.sarm.configuration_sarm import SARMConfig
 from lerobot.policies.smolvla.configuration_smolvla import SmolVLAConfig
 from lerobot.policies.multi_agent_smolvla.configuration_multi_agent_smolvla import MultiAgentSmolVLAConfig
+from lerobot.policies.multi_agent_pi05.configuration_multi_agent_pi05 import MultiAgentPI05Config
 from lerobot.policies.tdmpc.configuration_tdmpc import TDMPCConfig
 from lerobot.policies.utils import validate_visual_features_consistency
 from lerobot.policies.vqbet.configuration_vqbet import VQBeTConfig
@@ -120,6 +121,10 @@ def get_policy_class(name: str) -> type[PreTrainedPolicy]:
         from lerobot.policies.multi_agent_smolvla.modeling_multi_agent_smolvla import MultiAgentSmolVLAPolicy
 
         return MultiAgentSmolVLAPolicy
+    elif name == "multi_agent_pi05":
+        from lerobot.policies.multi_agent_pi05.modeling_multi_agent_pi05 import MultiAgentPI05Policy
+
+        return MultiAgentPI05Policy
     elif name == "sarm":
         from lerobot.policies.sarm.modeling_sarm import SARMRewardModel
 
@@ -180,6 +185,8 @@ def make_policy_config(policy_type: str, **kwargs) -> PreTrainedConfig:
         return SmolVLAConfig(**kwargs)
     elif policy_type == "multi_agent_smolvla":
         return MultiAgentSmolVLAConfig(**kwargs)
+    elif policy_type == "multi_agent_pi05":
+        return MultiAgentPI05Config(**kwargs)
     elif policy_type == "reward_classifier":
         return RewardClassifierConfig(**kwargs)
     elif policy_type == "groot":
@@ -328,6 +335,15 @@ def make_pre_post_processors(
         from lerobot.policies.pi0.processor_pi0 import make_pi0_pre_post_processors
 
         processors = make_pi0_pre_post_processors(
+            config=policy_cfg,
+            dataset_stats=kwargs.get("dataset_stats"),
+        )
+
+    elif isinstance(policy_cfg, MultiAgentPI05Config):
+        # Multi-agent PI0.5 uses PI0.5's processor as it extends PI05Config
+        from lerobot.policies.pi05.processor_pi05 import make_pi05_pre_post_processors
+
+        processors = make_pi05_pre_post_processors(
             config=policy_cfg,
             dataset_stats=kwargs.get("dataset_stats"),
         )

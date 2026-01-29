@@ -78,7 +78,7 @@ from lerobot.datasets.video_utils import (
 from lerobot.utils.constants import HF_LEROBOT_HOME
 
 CODEBASE_VERSION = "v3.0"
-VALID_VIDEO_CODECS = {"h264", "hevc", "libsvtav1"}
+VALID_VIDEO_CODECS = {"h264", "hevc", "libsvtav1", "h264_nvenc", "hevc_nvenc"}
 
 
 class LeRobotDatasetMetadata:

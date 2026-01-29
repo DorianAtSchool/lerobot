@@ -315,7 +315,7 @@ def encode_video_frames(
 ) -> None:
     """More info on ffmpeg arguments tuning on `benchmark/video/README.md`"""
     # Check encoder availability
-    if vcodec not in ["h264", "hevc", "libsvtav1"]:
+    if vcodec not in ["h264", "hevc", "libsvtav1", "h264_nvenc", "hevc_nvenc"]:
         raise ValueError(f"Unsupported video codec: {vcodec}. Supported codecs are: h264, hevc, libsvtav1.")
 
     video_path = Path(video_path)
@@ -328,7 +328,7 @@ def encode_video_frames(
     video_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Encoders/pixel formats incompatibility check
-    if (vcodec == "libsvtav1" or vcodec == "hevc") and pix_fmt == "yuv444p":
+    if vcodec in ["libsvtav1", "hevc", "hevc_nvenc"] and pix_fmt == "yuv444p":
         logging.warning(
             f"Incompatible pixel format 'yuv444p' for codec {vcodec}, auto-selecting format 'yuv420p'"
         )
@@ -348,6 +348,11 @@ def encode_video_frames(
 
     # Define video codec options
     video_options = {}
+    if vcodec in ["h264_nvenc", "hevc_nvenc"]:
+        # NVENC defaults can use B-frames; avoid GOP length errors with small g.
+        if g is None or g <= 2:
+            g = 30
+        video_options["bf"] = "0"
 
     if g is not None:
         video_options["g"] = str(g)
@@ -362,6 +367,8 @@ def encode_video_frames(
 
     if vcodec == "libsvtav1":
         video_options["preset"] = str(preset) if preset is not None else "12"
+    elif vcodec in ["h264_nvenc", "hevc_nvenc"] and preset is not None:
+        video_options["preset"] = str(preset)
 
     # Set logging level
     if log_level is not None:
